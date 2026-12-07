@@ -29,7 +29,33 @@ def split(found, zone_of):
         if all(_overlap(shelf[3], other[3]) <= 0.5 for other in kept):
             kept.append(shelf)
     # shortcut: sorted by top edge only, so sections side by side are named as levels; upgrade when carts with columns are labeled
-    return items, sorted(kept, key=lambda d: d[3][1])
+    return _dedupe_items(items), sorted(kept, key=lambda d: d[3][1])
+
+
+def _box_iou(a, b):
+    width = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    height = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    common = width * height
+    if not common:
+        return 0.0
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    return common / (area_a + area_b - common)
+
+
+def _dedupe_items(items):
+    """Keep the higher-confidence result for near-identical generic/specific boxes."""
+    kept = []
+    for i in sorted(range(len(items)), key=lambda index: -items[index][1]):
+        label, _, _, box = items[i]
+        if any(
+            ((label == "other") != (items[j][0] == "other"))
+            and _box_iou(box, items[j][3]) >= 0.90
+            for j in kept
+        ):
+            continue
+        kept.append(i)
+    return [items[i] for i in sorted(kept)]
 
 
 def _overlap(a, b):
