@@ -8,7 +8,7 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL.PngImagePlugin import PngImageFile
 
 
 def valid_box(box):
@@ -40,11 +40,11 @@ def validate(body):
         if not isinstance(label, str) or not label or item.get("zone") not in zones:
             raise ValueError("Invalid item class or zone")
         try:
-            with Image.open(BytesIO(base64.b64decode(item["cutout"], validate=True))) as image:
-                if image.format != "PNG" or not 0 < max(image.size) <= 256:
+            with PngImageFile(BytesIO(base64.b64decode(item["cutout"], validate=True))) as image:
+                if not 0 < max(image.size) <= 256:
                     raise ValueError("Expected a PNG with a long edge of at most 256 pixels")
                 image.load()
-        except (KeyError, TypeError, ValueError, OSError, binascii.Error) as exc:
+        except (KeyError, TypeError, ValueError, OSError, SyntaxError, binascii.Error) as exc:
             raise ValueError("Invalid cutout") from exc
     return {"items": len(items), "shelves": len(shelves)}
 

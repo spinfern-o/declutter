@@ -3,6 +3,8 @@ import csv
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
+# Capture the original opener before the inference library patches Pillow.
+from PIL.Image import open as _open_photo
 
 CLASSES = Path(__file__).parent / "train" / "classes.csv"
 STRUCTURE = "Structure"  # the zone of classes that are part of the furniture (shelf), not items to sort
@@ -70,7 +72,7 @@ def _overlap(a, b):
 def upright(photo):
     # phone photos are stored sideways with an EXIF rotate tag; apply it so the
     # model and the cutouts see the exact same upright pixels
-    return ImageOps.exif_transpose(Image.open(photo)).convert("RGB")
+    return ImageOps.exif_transpose(_open_photo(photo)).convert("RGB")
 
 
 def cutouts(result, img):

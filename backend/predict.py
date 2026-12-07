@@ -1,9 +1,8 @@
 import sys
 from pathlib import Path
 
-from ultralytics import YOLO
-
 from detect import cutouts, upright
+from ultralytics import YOLO
 
 photo = sys.argv[1] if len(sys.argv) > 1 else "samples/cart.jpg"
 out = Path("out")
