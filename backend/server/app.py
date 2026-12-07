@@ -11,11 +11,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
-from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from detect import cutouts, load_zones, split, upright  # noqa: E402
+from ultralytics import YOLO  # noqa: E402
 
 MAX_BYTES = 15 * 1024 * 1024
 THUMB = 256  # long side of each cutout sent back; keeps the response small
